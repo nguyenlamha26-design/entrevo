@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrevo — Simulateur d’entretien d’embauche</title>
+  <meta name="description" content="Entraîne-toi à l’entretien d’embauche avec des recruteurs virtuels : scénarios par métier, questions fréquentes, guide de réponse et atelier CV, en français, anglais et vietnamien.">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💼</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Thème choisi avant l'affichage, pour éviter un éclair blanc.
+    (function () {
+      var t = localStorage.getItem('entrevo.theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <div class="bulles" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <a class="evitement" href="#contenu" data-t="evitement">Aller au contenu</a>
+
+  <header class="entete verre">
+    <a class="marque" href="#/" aria-label="Entrevo">
+      <span class="logo">💼</span><span class="marque-nom">Entre<b>vo</b></span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#/" data-route="accueil"><span aria-hidden="true">🏠</span><span data-t="nav.accueil">Accueil</span></a>
+      <a href="#/scenarios" data-route="scenarios"><span aria-hidden="true">🎭</span><span data-t="nav.scenarios">Scénarios</span></a>
+      <a href="#/questions" data-route="questions"><span aria-hidden="true">❓</span><span data-t="nav.questions">Questions</span></a>
+      <a href="#/atelier" data-route="atelier"><span aria-hidden="true">📝</span><span data-t="nav.atelier">Atelier CV</span></a>
+      <a href="#/parcours" data-route="parcours"><span aria-hidden="true">📈</span><span data-t="nav.parcours">Mon parcours</span></a>
+    </nav>
+    <div class="outils">
+      <button class="btn-recherche" data-ouvrir-recherche>
+        <span aria-hidden="true">🔍</span><span class="txt" data-t="chercher">Rechercher</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="langues" role="group" aria-label="Langue">
+        <button data-lang="fr">FR</button><button data-lang="en">EN</button><button data-lang="vi">VI</button>
+      </div>
+      <button class="btn-theme" data-theme-bascule aria-label="Thème"><span class="soleil">☀️</span><span class="lune">🌙</span></button>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1"></main>
+
+  <footer class="pied">
+    <p data-t="pied"></p>
+    <p><a href="https://nguyenlamha26-design.github.io/univers-creatif/" data-t="univers">Découvrir l’Univers créatif</a></p>
+  </footer>
+
+  <dialog class="recherche verre" id="recherche">
+    <div class="recherche-tete">
+      <span aria-hidden="true">🔍</span>
+      <input type="search" id="recherche-champ" autocomplete="off" spellcheck="false">
+      <button class="fermer" data-fermer-recherche aria-label="Fermer">Esc</button>
+    </div>
+    <div class="recherche-res" id="recherche-res" role="listbox"></div>
+    <p class="recherche-aide" data-t="rcAide"></p>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="i18n.js"></script>
+  <script src="scenarios.js"></script>
+  <script src="questions.js"></script>
+  <script src="personnages.js"></script>
+  <script src="atelier.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
