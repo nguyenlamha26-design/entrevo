@@ -12,11 +12,11 @@ Ou, dans l’app Claude, la configuration `entrevo` de `.claude/launch.json` (po
 
 ## Ce que fait le site
 
-- **Scénarios** : 35 entretiens classés en 10 domaines, filtrables par domaine, niveau (débutant, intermédiaire, expérimenté) et type (présélection téléphonique, comportemental, technique, mixte, comité). Chaque fiche donne le contexte, le recruteur (ou le comité), des conseils et l’aperçu des questions.
+- **Scénarios** : 54 entretiens classés en 13 domaines (dont bénévolat et communautaire, transport et logistique, services publics), filtrables par domaine, niveau (débutant, intermédiaire, expérimenté) et type (présélection téléphonique, comportemental, technique, mixte, comité). Chaque fiche donne le contexte, le recruteur (ou le comité), des conseils et l’aperçu des questions.
 - **Salle d’entretien** : le recruteur animé pose 6 questions (ouverture, 4 propres au poste, clôture). Réponse écrite ou dictée (Chrome, Edge), lecture à voix haute des questions, chronomètre, conseils.
 - **Analyse** de chaque réponse : longueur, structure STAR, exemples et chiffres, clarté (tics de langage, mots négatifs, « nous » au lieu de « je »), puis **bilan** avec points forts et points à travailler, imprimable.
-- **Questions fréquentes** : 21 questions en 5 catégories, avec pourquoi on la pose, comment répondre, quoi éviter, un exemple, et un entraînement ciblé. Six guides pratiques (STAR, veille de l’entretien, vidéo, non verbal, questions interdites, après l’entretien).
-- **Atelier** : CV en 3 modèles et 8 couleurs (titres dans la langue choisie, impression en PDF), lettre de présentation générée puis modifiable, vérificateur de CV, liste des papiers à préparer, conseils et normes par pays.
+- **Questions fréquentes** : 32 questions en 5 catégories, avec pourquoi on la pose, comment répondre, quoi éviter, un exemple, et un entraînement ciblé. Six guides pratiques (STAR, veille de l’entretien, vidéo, non verbal, questions interdites, après l’entretien).
+- **Atelier** : CV en 3 modèles et 8 couleurs (titres dans la langue choisie, impression en PDF), lettre générée puis modifiable (emploi, stage, bénévolat ou candidature spontanée), 12 guides de rédaction avec modèle complet (lettre de motivation, lettre de bénévolat, bénévolat dans le CV, CV sans expérience, stage, candidature spontanée, courriel d’envoi, remerciement, relance, références, LinkedIn, démission), vérificateur de CV, liste des papiers à préparer, conseils et normes par pays.
 - **Mon parcours** : historique des simulations et courbe de progression.
 - **Recherche** partout (Ctrl K ou /), sans accents nécessaires (« infirmiere » trouve « Infirmier·ère »).
 
@@ -28,6 +28,8 @@ Rien n’est envoyé sur Internet : réponses, CV et historique restent dans le 
 |---|---|
 | `scenarios.js` | domaines, questions d’ouverture et de clôture, scénarios |
 | `questions.js` | questions fréquentes et guides pratiques |
+| `scenarios-plus.js`, `questions-plus.js` | domaines, scénarios et questions ajoutés ensuite |
+| `guides-docs.js` | guides de rédaction des documents, avec modèles |
 | `i18n.js` | tous les textes de l’interface, dans les trois langues |
 | `personnages.js` | dessin des recruteurs, noms, tenues et décors |
 | `atelier.js` | CV, lettre, vérification, papiers, conseils |

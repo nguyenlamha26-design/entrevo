@@ -160,7 +160,8 @@ const UI = {
     // Atelier
     atTitre: 'Atelier CV et documents',
     atTexte: 'Prépare ton CV, ta lettre de présentation et tous les papiers à apporter. Tout reste dans ton navigateur.',
-    atOnglets: { cv: 'Mon CV', lettre: 'Lettre de présentation', verif: 'Vérifier mon CV', docs: 'Papiers à préparer', conseils: 'Conseils CV' },
+    redac: { intro: 'Comment écrire chaque document, avec un modèle complet à adapter. Remplace ce qui est entre [crochets].', quand: 'Quand l’utiliser', structure: 'Structure', conseils: 'Conseils', eviter: 'À éviter', modele: 'Modèle', copier: 'Copier le modèle', tous: 'Tous', retour: 'Tous les guides', generateur: 'Ouvrir le générateur de lettre' },
+    atOnglets: { cv: 'Mon CV', lettre: 'Lettre de présentation', redaction: 'Guides de rédaction', verif: 'Vérifier mon CV', docs: 'Papiers à préparer', conseils: 'Conseils CV' },
     cv: {
       identite: 'Identité', nom: 'Prénom et nom', titrePoste: 'Titre visé', courriel: 'Courriel', tel: 'Téléphone', ville: 'Ville', lien: 'LinkedIn ou portfolio',
       profil: 'Profil', profilPh: '2 ou 3 phrases : qui tu es, ce que tu apportes, ce que tu cherches.',
@@ -185,6 +186,7 @@ const UI = {
       preuve: 'Un exemple qui le prouve', preuvePh: 'Chez X, j’ai… ce qui a permis de…',
       dispo: 'Disponibilité', dispoPh: 'Dès le 6 janvier, temps plein',
       generer: 'Générer la lettre', copier: 'Copier', copie: 'Copié !',
+      type: 'Type de lettre', types: { emploi: 'Emploi', stage: 'Stage', benevolat: 'Bénévolat', spontanee: 'Candidature spontanée' }, voirGuide: 'Voir le guide complet',
     },
     verif: {
       intro: 'Colle le texte de ton CV : Entrevo vérifie les points que regardent les recruteurs.',
@@ -202,6 +204,7 @@ const UI = {
         ['📄 Avant d’envoyer ta candidature', ['CV adapté à l’offre (mots-clés de l’annonce)', 'Lettre de présentation personnalisée', 'Profil LinkedIn à jour', 'Portfolio ou exemples de travaux (si pertinent)', 'Adresse courriel sérieuse (prenom.nom@…)']],
         ['🗂️ Pour le jour de l’entretien', ['2 ou 3 copies imprimées du CV', 'Liste de 2 ou 3 références (avec leur accord)', 'Copies des diplômes et attestations', 'Pièce d’identité', 'Bloc-notes, stylo et tes questions écrites', 'Adresse, trajet et nom de la personne à demander']],
         ['✅ Pour l’embauche (souvent demandés après)', ['Numéro d’assurance sociale (ou équivalent) — à ne donner qu’après l’offre', 'Permis de travail ou de séjour (si applicable)', 'Spécimen de chèque pour le dépôt direct', 'Vérification des antécédents (selon le poste)', 'Certificats : premiers soins, SIMDUT, hygiène alimentaire…']],
+        ['🤝 Pour faire du bénévolat', ['Lettre ou courriel de présentation à l’organisme', 'Formulaire d’inscription de l’organisme', 'Vérification des antécédents judiciaires (enfants, aînés, personnes vulnérables)', 'Disponibilités écrites (jours, heures, durée)', 'Une ou deux références (enseignant, employeur, autre organisme)', 'Feuille de suivi des heures signée (pour l’école ou un futur CV)', 'Attestation ou lettre de recommandation à la fin de l’engagement']],
       ],
     },
     conseilsCv: {
@@ -380,7 +383,8 @@ const UI = {
     guides: 'Practical guides',
     atTitre: 'CV & documents workshop',
     atTexte: 'Prepare your CV, cover letter and every document to bring. Everything stays in your browser.',
-    atOnglets: { cv: 'My CV', lettre: 'Cover letter', verif: 'Check my CV', docs: 'Documents to prepare', conseils: 'CV tips' },
+    redac: { intro: 'How to write each document, with a full template to adapt. Replace what is in [brackets].', quand: 'When to use it', structure: 'Structure', conseils: 'Tips', eviter: 'Avoid', modele: 'Template', copier: 'Copy the template', tous: 'All', retour: 'All guides', generateur: 'Open the letter generator' },
+    atOnglets: { cv: 'My CV', lettre: 'Cover letter', redaction: 'Writing guides', verif: 'Check my CV', docs: 'Documents to prepare', conseils: 'CV tips' },
     cv: {
       identite: 'Identity', nom: 'Full name', titrePoste: 'Target job title', courriel: 'Email', tel: 'Phone', ville: 'City', lien: 'LinkedIn or portfolio',
       profil: 'Profile', profilPh: '2 or 3 sentences: who you are, what you bring, what you are looking for.',
@@ -405,6 +409,7 @@ const UI = {
       preuve: 'An example that proves it', preuvePh: 'At X, I… which led to…',
       dispo: 'Availability', dispoPh: 'From January 6, full time',
       generer: 'Generate the letter', copier: 'Copy', copie: 'Copied!',
+      type: 'Letter type', types: { emploi: 'Job', stage: 'Internship', benevolat: 'Volunteering', spontanee: 'Unsolicited application' }, voirGuide: 'See the full guide',
     },
     verif: {
       intro: 'Paste the text of your CV: Entrevo checks what recruiters look for.',
@@ -422,6 +427,7 @@ const UI = {
         ['📄 Before you apply', ['CV tailored to the job ad (its keywords)', 'Personalised cover letter', 'Up-to-date LinkedIn profile', 'Portfolio or work samples (if relevant)', 'Professional email address (first.last@…)']],
         ['🗂️ For interview day', ['2 or 3 printed copies of your CV', 'List of 2 or 3 references (with their consent)', 'Copies of diplomas and certificates', 'Photo ID', 'Notepad, pen and your written questions', 'Address, route and the name of the person to ask for']],
         ['✅ For hiring (often asked afterwards)', ['Social insurance number (or equivalent) — only after the offer', 'Work or residence permit (if applicable)', 'Void cheque for direct deposit', 'Background check (depending on the job)', 'Certificates: first aid, WHMIS, food safety…']],
+        ['🤝 For volunteering', ['Introduction letter or email to the organisation', 'The organisation’s registration form', 'Criminal background check (children, seniors, vulnerable people)', 'Written availability (days, hours, length)', 'One or two references (teacher, employer, another organisation)', 'Signed hours log (for school or a future CV)', 'Certificate or recommendation letter at the end of your commitment']],
       ],
     },
     conseilsCv: {
@@ -598,7 +604,8 @@ const UI = {
     guides: 'Hướng dẫn thực hành',
     atTitre: 'Xưởng CV và giấy tờ',
     atTexte: 'Chuẩn bị CV, thư xin việc và mọi giấy tờ cần mang theo. Mọi thứ chỉ lưu trong trình duyệt của bạn.',
-    atOnglets: { cv: 'CV của tôi', lettre: 'Thư xin việc', verif: 'Kiểm tra CV', docs: 'Giấy tờ cần chuẩn bị', conseils: 'Mẹo viết CV' },
+    redac: { intro: 'Cách viết từng loại giấy tờ, kèm mẫu đầy đủ để chỉnh sửa. Thay phần trong [ngoặc vuông] bằng thông tin của bạn.', quand: 'Khi nào dùng', structure: 'Bố cục', conseils: 'Mẹo', eviter: 'Nên tránh', modele: 'Mẫu', copier: 'Sao chép mẫu', tous: 'Tất cả', retour: 'Tất cả hướng dẫn', generateur: 'Mở công cụ tạo thư' },
+    atOnglets: { cv: 'CV của tôi', lettre: 'Thư xin việc', redaction: 'Hướng dẫn viết', verif: 'Kiểm tra CV', docs: 'Giấy tờ cần chuẩn bị', conseils: 'Mẹo viết CV' },
     cv: {
       identite: 'Thông tin cá nhân', nom: 'Họ và tên', titrePoste: 'Vị trí mong muốn', courriel: 'Email', tel: 'Điện thoại', ville: 'Thành phố', lien: 'LinkedIn hoặc portfolio',
       profil: 'Giới thiệu', profilPh: '2–3 câu: bạn là ai, bạn mang lại gì, bạn đang tìm gì.',
@@ -623,6 +630,7 @@ const UI = {
       preuve: 'Một ví dụ chứng minh', preuvePh: 'Tại công ty X, tôi đã… nhờ đó…',
       dispo: 'Thời gian có thể bắt đầu', dispoPh: 'Từ ngày 6 tháng 1, toàn thời gian',
       generer: 'Tạo thư', copier: 'Sao chép', copie: 'Đã sao chép!',
+      type: 'Loại thư', types: { emploi: 'Xin việc', stage: 'Thực tập', benevolat: 'Tình nguyện', spontanee: 'Ứng tuyển tự do' }, voirGuide: 'Xem hướng dẫn đầy đủ',
     },
     verif: {
       intro: 'Dán nội dung CV của bạn: Entrevo kiểm tra những điểm nhà tuyển dụng chú ý.',
@@ -640,6 +648,7 @@ const UI = {
         ['📄 Trước khi nộp hồ sơ', ['CV phù hợp với tin tuyển dụng (dùng từ khóa trong tin)', 'Thư xin việc viết riêng cho công ty', 'Hồ sơ LinkedIn cập nhật', 'Portfolio hoặc sản phẩm mẫu (nếu phù hợp)', 'Email nghiêm túc (ten.ho@…)']],
         ['🗂️ Cho ngày phỏng vấn', ['2–3 bản CV in sẵn', 'Danh sách 2–3 người tham chiếu (đã được họ đồng ý)', 'Bản sao bằng cấp và chứng chỉ', 'Giấy tờ tùy thân', 'Sổ tay, bút và các câu hỏi đã viết sẵn', 'Địa chỉ, đường đi và tên người cần gặp']],
         ['✅ Khi được nhận (thường hỏi sau)', ['Số an sinh xã hội (hoặc tương đương) — chỉ đưa sau khi có thư mời', 'Giấy phép lao động hoặc cư trú (nếu có)', 'Séc mẫu để nhận lương qua ngân hàng', 'Kiểm tra lý lịch (tùy vị trí)', 'Chứng chỉ: sơ cứu, an toàn hóa chất, vệ sinh thực phẩm…']],
+        ['🤝 Khi làm tình nguyện', ['Thư hoặc email giới thiệu gửi tổ chức', 'Phiếu đăng ký của tổ chức', 'Kiểm tra lý lịch tư pháp (trẻ em, người cao tuổi, người dễ tổn thương)', 'Thời gian có thể tham gia (ngày, giờ, thời hạn)', 'Một hoặc hai người tham chiếu (giáo viên, chủ cũ, tổ chức khác)', 'Sổ ghi giờ có chữ ký (cho trường học hoặc CV sau này)', 'Giấy chứng nhận hoặc thư giới thiệu khi kết thúc']],
       ],
     },
     conseilsCv: {

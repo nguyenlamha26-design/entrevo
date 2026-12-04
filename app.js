@@ -92,7 +92,7 @@ function router(garderPosition) {
     case 'pratique': pagePratique(a); break;
     case 'bilan': pageBilan(a); break;
     case 'questions': pageQuestions(a); break;
-    case 'atelier': pageAtelier(a || 'cv'); break;
+    case 'atelier': pageAtelier(a || 'cv', b); break;
     case 'parcours': pageParcours(); break;
     default: pageAccueil();
   }
@@ -679,6 +679,8 @@ function construireIndex() {
     texte: [tr(q.q), q.q.fr, q.q.en, q.q.vi, tr(q.pourquoi), t('qfCats.' + q.cat)].join(' ') }));
   GUIDES.forEach((g) => items.push({ g: 'rcGuides', titre: tr(g.titre), sous: tr(g.texte), lien: '#/questions/guide-' + g.id, ic: g.icone, c: '#8b5cf6',
     texte: [tr(g.titre), tr(g.texte), ...g.points.map(tr)].join(' ') }));
+  GUIDES_DOCS.forEach((g) => items.push({ g: 'rcAtelier', titre: tr(g.titre), sous: t('atOnglets').redaction, lien: '#/atelier/redaction/' + g.id, ic: g.icone, c: '#ec4899',
+    texte: [tr(g.titre), g.titre.fr, g.titre.en, g.titre.vi, tr(g.quand), tr(CATS_DOCS[g.cat]), ...g.conseils.map(tr)].join(' ') }));
   Object.entries(t('atOnglets')).forEach(([k, v]) => items.push({ g: 'rcAtelier', titre: v, sous: t('atTitre'), lien: '#/atelier/' + k, ic: '📝', c: '#ec4899',
     texte: [v, t('atTitre'), 'cv curriculum resume lettre letter thư', k].join(' ') }));
   items.forEach((x) => { x.n = sansAccents(x.texte); x.nt = sansAccents(x.titre); });

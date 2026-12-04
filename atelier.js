@@ -50,15 +50,15 @@ const EXEMPLES_CV = {
 };
 const CV_VIDE = () => ({ nom: '', titre: '', courriel: '', tel: '', ville: '', lien: '', profil: '', exps: [{ poste: '', employeur: '', periode: '', real: '' }], forms: [{ diplome: '', ecole: '', annee: '' }], competences: '', langues: '', interets: '', modele: 'moderne', couleur: COULEURS_CV[0], langueCv: null });
 
-function pageAtelier(onglet) {
+function pageAtelier(onglet, sous) {
   if (!UI.fr.atOnglets[onglet]) onglet = 'cv';
   main.innerHTML = `<div class="page">
     <section class="entete-page verre no-print"><h1>${t('atTitre')}</h1><p>${t('atTexte')}</p></section>
-    <div class="onglets verre no-print">${Object.entries(t('atOnglets')).map(([k, v]) => `<button data-o="${k}" class="${k === onglet ? 'actif' : ''}">${{ cv: '📄', lettre: '✉️', verif: '🔎', docs: '🗂️', conseils: '💡' }[k]} ${v}</button>`).join('')}</div>
+    <div class="onglets verre no-print">${Object.entries(t('atOnglets')).map(([k, v]) => `<button data-o="${k}" class="${k === onglet ? 'actif' : ''}">${{ cv: '📄', lettre: '✉️', redaction: '📚', verif: '🔎', docs: '🗂️', conseils: '💡' }[k]} ${v}</button>`).join('')}</div>
     <div id="atelier"></div>
   </div>`;
   $$('.onglets [data-o]').forEach((b) => b.addEventListener('click', () => { location.hash = '#/atelier/' + b.dataset.o; }));
-  ({ cv: ongletCV, lettre: ongletLettre, verif: ongletVerif, docs: ongletDocs, conseils: ongletConseils })[onglet]($('#atelier'));
+  ({ cv: ongletCV, lettre: ongletLettre, redaction: ongletRedaction, verif: ongletVerif, docs: ongletDocs, conseils: ongletConseils })[onglet]($('#atelier'), sous);
 }
 
 // ---------- CV ----------
@@ -154,58 +154,91 @@ function rendreCV(cv) {
 }
 
 // ---------- Lettre ----------
+// Le guide complet qui correspond à chaque type de lettre.
+const GUIDE_DE_LETTRE = { emploi: 'lettre-motivation', stage: 'lettre-stage', benevolat: 'lettre-benevolat', spontanee: 'candidature-spontanee' };
+
+// Phrases qui changent selon le type de lettre : objet, ouverture, conclusion.
+const PHRASES_LETTRE = {
+  fr: {
+    emploi: { objet: (p) => `Candidature au poste de ${p}`, ouv: (p, e) => `Je vous présente ma candidature au poste de ${p} chez ${e}.`, lien: 'c’est exactement le type d’organisation à laquelle je souhaite contribuer', fin: (d) => `Je suis disponible ${d} et serais heureuse ou heureux de vous rencontrer pour discuter de la façon dont je peux soutenir votre équipe. Je vous remercie de l’attention portée à ma candidature.` },
+    stage: { objet: (p) => `Demande de stage — ${p}`, ouv: (p, e) => `Je souhaite effectuer mon stage en ${p} chez ${e}.`, lien: 'c’est le milieu idéal pour apprendre auprès de professionnels', fin: (d) => `Le stage aurait lieu ${d}. J’aimerais y apprendre votre façon de travailler tout en étant utile à l’équipe dès les premières semaines. Je serais ravie ou ravi de vous rencontrer.` },
+    benevolat: { objet: (p) => `Offre de bénévolat — ${p}`, ouv: (p, e) => `Je souhaite offrir mon temps comme bénévole (${p}) à ${e}.`, lien: 'cette cause me tient à cœur et j’aimerais y participer concrètement', fin: (d) => `Je suis disponible ${d}. J’accepte volontiers la vérification des antécédents si votre organisme la demande. Merci pour le travail que vous accomplissez dans la communauté.` },
+    spontanee: { objet: (p) => `Candidature spontanée — ${p}`, ouv: (p, e) => `Sans avoir vu d’offre affichée, je vous propose mes services pour un poste de ${p} chez ${e}.`, lien: 'c’est pourquoi j’aimerais rejoindre votre équipe, maintenant ou lors d’une prochaine ouverture', fin: (d) => `Je suis disponible ${d}. Accepteriez-vous un court échange de 15 minutes dans les prochaines semaines ? Mon CV est joint.` },
+  },
+  en: {
+    emploi: { objet: (p) => `Application for the ${p} position`, ouv: (p, e) => `I am applying for the ${p} position at ${e}.`, lien: 'this is exactly the kind of organisation I want to contribute to', fin: (d) => `I am available ${d} and would welcome the opportunity to discuss how I can support your team. Thank you for your time and consideration.` },
+    stage: { objet: (p) => `Internship request — ${p}`, ouv: (p, e) => `I would like to complete my ${p} internship at ${e}.`, lien: 'it is the ideal place to learn from professionals', fin: (d) => `The internship would take place ${d}. I hope to learn how your team works while being useful from the first weeks. I would be delighted to meet you.` },
+    benevolat: { objet: (p) => `Volunteer offer — ${p}`, ouv: (p, e) => `I would like to offer my time as a volunteer (${p}) at ${e}.`, lien: 'this cause matters to me and I would like to help in a concrete way', fin: (d) => `I am available ${d}. I am happy to complete a background check if your organisation requires one. Thank you for the work you do in the community.` },
+    spontanee: { objet: (p) => `Unsolicited application — ${p}`, ouv: (p, e) => `Although I have not seen a posted opening, I would like to offer my services for a ${p} role at ${e}.`, lien: 'which is why I would love to join your team, now or at a future opening', fin: (d) => `I am available ${d}. Would you be open to a short 15-minute conversation in the coming weeks? My CV is attached.` },
+  },
+  vi: {
+    emploi: { objet: (p) => `Ứng tuyển vị trí ${p}`, ouv: (p, e) => `Tôi xin gửi thư này để ứng tuyển vị trí ${p} tại ${e}.`, lien: 'đó chính là môi trường tôi mong muốn được đóng góp', fin: (d) => `Tôi có thể bắt đầu ${d} và rất mong có cơ hội trao đổi thêm về cách tôi có thể hỗ trợ đội ngũ của Quý công ty. Xin chân thành cảm ơn Quý công ty đã dành thời gian xem xét hồ sơ.` },
+    stage: { objet: (p) => `Xin thực tập — ${p}`, ouv: (p, e) => `Tôi mong muốn được thực tập ngành ${p} tại ${e}.`, lien: 'đó là môi trường lý tưởng để tôi học hỏi từ những người có chuyên môn', fin: (d) => `Thời gian thực tập: ${d}. Tôi mong học được cách làm việc của đội ngũ và giúp ích ngay từ những tuần đầu. Tôi rất mong được gặp anh/chị.` },
+    benevolat: { objet: (p) => `Đăng ký tình nguyện — ${p}`, ouv: (p, e) => `Tôi mong muốn được đóng góp thời gian làm tình nguyện viên (${p}) tại ${e}.`, lien: 'tôi rất quan tâm đến mục đích này và muốn góp sức một cách cụ thể', fin: (d) => `Tôi có thể tham gia ${d}. Tôi sẵn sàng thực hiện kiểm tra lý lịch nếu tổ chức yêu cầu. Xin cảm ơn những đóng góp của tổ chức cho cộng đồng.` },
+    spontanee: { objet: (p) => `Ứng tuyển tự do — ${p}`, ouv: (p, e) => `Dù chưa thấy tin tuyển dụng, tôi xin được đề xuất ứng tuyển vị trí ${p} tại ${e}.`, lien: 'vì vậy tôi rất mong được gia nhập đội ngũ, ngay bây giờ hoặc khi có vị trí phù hợp', fin: (d) => `Tôi có thể bắt đầu ${d}. Anh/chị có thể dành 15 phút trao đổi trong vài tuần tới không? Tôi xin gửi kèm CV.` },
+  },
+};
+
 function ecrireLettre(d, lg) {
   const cvNom = lire('cv', {}).nom || '';
   const auj = new Date().toLocaleDateString({ fr: 'fr-CA', en: 'en-CA', vi: 'vi-VN' }[lg], { dateStyle: 'long' });
   const v = (x, def) => (x && x.trim()) || def;
-  if (lg === 'en') return `${auj}
+  const P = PHRASES_LETTRE[lg][PHRASES_LETTRE[lg][d.type] ? d.type : 'emploi'];
+  if (lg === 'en') {
+    const poste = v(d.poste, '[position]'), ent = v(d.entreprise, '[Organisation]');
+    return `${auj}
 
 ${v(d.destinataire, 'Hiring Manager')}
-${v(d.entreprise, '[Company]')}
+${ent}
 
-Re: Application for the ${v(d.poste, '[position]')} position
+Re: ${P.objet(poste)}
 
 Dear ${v(d.destinataire, 'Hiring Manager')},
 
-I am writing to apply for the ${v(d.poste, '[position]')} position at ${v(d.entreprise, '[Company]')}. ${v(d.pourquoiEux, '[What draws you to the company]')} — this is exactly the kind of organisation I want to contribute to.
+${P.ouv(poste, ent)} ${v(d.pourquoiEux, '[What draws you to them]')} — ${P.lien}.
 
 I would bring ${v(d.apport, '[your 2 or 3 strengths]')}. For example, ${v(d.preuve, '[a concrete example with a result]')}.
 
-I am available ${v(d.dispo, '[availability]')} and would welcome the opportunity to discuss how I can support your team. Thank you for your time and consideration.
+${P.fin(v(d.dispo, '[availability]'))}
 
 Sincerely,
 
 ${v(cvNom, '[Your name]')}`;
-  if (lg === 'vi') return `${auj}
+  }
+  if (lg === 'vi') {
+    const poste = v(d.poste, '[vị trí]'), ent = v(d.entreprise, '[Tên tổ chức]');
+    return `${auj}
 
 Kính gửi: ${v(d.destinataire, 'Bộ phận Tuyển dụng')}
-${v(d.entreprise, '[Tên công ty]')}
+${ent}
 
-V/v: Ứng tuyển vị trí ${v(d.poste, '[vị trí]')}
+V/v: ${P.objet(poste)}
 
-Tôi xin gửi thư này để ứng tuyển vị trí ${v(d.poste, '[vị trí]')} tại ${v(d.entreprise, '[Tên công ty]')}. ${v(d.pourquoiEux, '[Điều bạn yêu thích ở công ty]')} — đó chính là môi trường tôi mong muốn được đóng góp.
+${P.ouv(poste, ent)} ${v(d.pourquoiEux, '[Điều bạn yêu thích ở tổ chức]')} — ${P.lien}.
 
 Tôi có thể mang đến ${v(d.apport, '[2–3 điểm mạnh]')}. Chẳng hạn, ${v(d.preuve, '[một ví dụ cụ thể có kết quả]')}.
 
-Tôi có thể bắt đầu ${v(d.dispo, '[thời gian]')} và rất mong có cơ hội trao đổi thêm về cách tôi có thể hỗ trợ đội ngũ của Quý công ty. Xin chân thành cảm ơn Quý công ty đã dành thời gian xem xét hồ sơ.
+${P.fin(v(d.dispo, '[thời gian]'))}
 
 Trân trọng,
 
 ${v(cvNom, '[Họ và tên]')}`;
+  }
+  const poste = v(d.poste, '[poste]'), ent = v(d.entreprise, '[Organisation]');
   return `${auj}
 
 ${v(d.destinataire, 'Madame, Monsieur')}
-${v(d.entreprise, '[Entreprise]')}
+${ent}
 
-Objet : Candidature au poste de ${v(d.poste, '[poste]')}
+Objet : ${P.objet(poste)}
 
 ${d.destinataire ? 'Bonjour ' + d.destinataire + ',' : 'Madame, Monsieur,'}
 
-Je vous présente ma candidature au poste de ${v(d.poste, '[poste]')} chez ${v(d.entreprise, '[Entreprise]')}. ${v(d.pourquoiEux, '[Ce qui vous attire dans l’entreprise]')} : c’est exactement le type d’organisation à laquelle je souhaite contribuer.
+${P.ouv(poste, ent)} ${v(d.pourquoiEux, '[Ce qui vous attire chez eux]')} : ${P.lien}.
 
 Je vous apporterais ${v(d.apport, '[vos 2 ou 3 forces]')}. Par exemple, ${v(d.preuve, '[un exemple concret avec un résultat]')}.
 
-Je suis disponible ${v(d.dispo, '[disponibilité]')} et serais heureuse ou heureux de vous rencontrer pour discuter de la façon dont je peux soutenir votre équipe. Je vous remercie de l’attention portée à ma candidature.
+${P.fin(v(d.dispo, '[disponibilité]'))}
 
 Veuillez agréer mes salutations distinguées.
 
@@ -214,9 +247,12 @@ ${v(cvNom, '[Votre nom]')}`;
 function ongletLettre(zone) {
   const l = t('lettre');
   const d = lire('lettre', {});
+  const type = l.types[d.type] ? d.type : 'emploi';
   const champs = [['entreprise', l.entreprise], ['poste', l.poste], ['destinataire', l.destinataire], ['pourquoiEux', l.pourquoiEux, l.pourquoiEuxPh, 1], ['apport', l.apport, l.apportPh, 1], ['preuve', l.preuve, l.preuvePh, 1], ['dispo', l.dispo, l.dispoPh]];
   zone.innerHTML = `<div class="atelier-grille">
     <form class="formulaire verre" onsubmit="return false"><p style="margin:0;color:var(--doux)">${l.intro}</p>
+      <div><span style="font-size:.85rem;font-weight:600;color:var(--doux)">${l.type}</span><div class="rangee-puces" style="margin-top:6px">${Object.entries(l.types).map(([k, v]) => `<button type="button" class="filtre ${k === type ? 'actif' : ''}" data-type="${k}">${v}</button>`).join('')}</div></div>
+      <a class="lien-guide" href="#/atelier/redaction/${GUIDE_DE_LETTRE[type]}">📚 ${l.voirGuide} →</a>
       ${champs.map(([k, lbl, ph = '', long]) => `<label>${lbl}${long ? `<textarea data-l="${k}" placeholder="${esc(ph)}">${esc(d[k] || '')}</textarea>` : `<input data-l="${k}" value="${esc(d[k] || '')}" placeholder="${esc(ph)}">`}</label>`).join('')}
       <button class="btn primaire" id="generer">✨ ${l.generer}</button>
     </form>
@@ -224,6 +260,7 @@ function ongletLettre(zone) {
       <div class="lettre-papier" id="lettre" contenteditable="true" spellcheck="true"></div></div>
   </div>`;
   const generer = () => { $('#lettre').textContent = ecrireLettre(d, lang); };
+  $$('[data-type]', zone).forEach((b) => b.addEventListener('click', () => { d.type = b.dataset.type; ecrire('lettre', d); ongletLettre(zone); }));
   $$('[data-l]', zone).forEach((el) => el.addEventListener('input', () => { d[el.dataset.l] = el.value; ecrire('lettre', d); generer(); }));
   $('#generer').addEventListener('click', generer);
   $('#copier').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#lettre').innerText); toast(l.copie); } catch { toast('⚠️'); } });
@@ -290,4 +327,30 @@ function ongletConseils(zone) {
       <div class="bloc verre"><h2>⚡ ${c.verbes}</h2><div class="nuage">${c.listeVerbes.map((v) => `<span class="puce">${v}</span>`).join('')}</div>
         <p style="margin-top:16px"><a class="btn primaire petit" href="#/atelier/cv">📄 ${t('atOnglets').cv} →</a></p></div>
     </div>`;
+}
+
+// ---------- Guides de rédaction ----------
+function ongletRedaction(zone, id) {
+  const r = t('redac');
+  const g = GUIDES_DOCS.find((x) => x.id === id);
+  if (g) {
+    const liste = (titre, items, cls) => `<div class="bloc verre"><h2>${titre}</h2><ul class="${cls}">${items.map((x) => `<li>${esc(tr(x))}</li>`).join('')}</ul></div>`;
+    const lettre = Object.entries(GUIDE_DE_LETTRE).find(([, gid]) => gid === g.id);
+    zone.innerHTML = `<p class="no-print"><a class="btn petit" href="#/atelier/redaction">← ${r.retour}</a></p>
+      <section class="bloc verre guide-doc-tete"><div class="ic">${g.icone}</div><div><h2 style="margin:0">${esc(tr(g.titre))}</h2><p style="margin:6px 0 0"><b>${r.quand} :</b> ${esc(tr(g.quand))}</p></div></section>
+      <div class="colonnes" style="margin-top:14px">
+        <div>${liste('🧱 ' + r.structure, g.structure, 'gd-liste num')}${liste('💡 ' + r.conseils, g.conseils, 'gd-liste')}${liste('🚫 ' + r.eviter, g.eviter, 'gd-liste')}
+          ${lettre ? `<p class="no-print"><a class="btn primaire" href="#/atelier/lettre" data-type-lettre="${lettre[0]}">✉️ ${r.generateur}</a></p>` : ''}</div>
+        <div class="apercu-cv-wrap"><div class="actions no-print" style="margin-bottom:10px"><b>📝 ${r.modele}</b><span class="espace"></span><button class="btn petit" id="copier-modele">📋 ${r.copier}</button><button class="btn primaire petit" onclick="print()">🖨️ ${t('imprimer')}</button></div>
+          <div class="lettre-papier" id="modele" contenteditable="true" spellcheck="true"></div></div>
+      </div>`;
+    $('#modele').textContent = tr(g.modele);
+    $('#copier-modele').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#modele').innerText); toast(t('lettre').copie); } catch { toast('⚠️'); } });
+    const lien = $('[data-type-lettre]', zone);
+    if (lien) lien.addEventListener('click', () => { ecrire('lettre', Object.assign(lire('lettre', {}), { type: lien.dataset.typeLettre })); });
+    return;
+  }
+  zone.innerHTML = `<div class="bloc verre" style="margin-bottom:14px"><p style="margin:0">${r.intro}</p></div>
+    ${Object.entries(CATS_DOCS).map(([cat, nom]) => `<h2 class="titre-section">${tr(nom)}</h2><div class="cartes">
+      ${GUIDES_DOCS.filter((x) => x.cat === cat).map((x) => `<a class="carte verre guide-doc" href="#/atelier/redaction/${x.id}"><div class="ic">${x.icone}</div><h3>${esc(tr(x.titre))}</h3><p>${esc(tr(x.quand))}</p></a>`).join('')}</div>`).join('')}`;
 }
