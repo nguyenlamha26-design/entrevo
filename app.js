@@ -201,6 +201,7 @@ function pageBrief(id) {
         <div class="bloc verre"><h2>💡 ${t('conseilsAvant')}</h2><ul>${t('conseilsListe').map((c) => `<li>${c}</li>`).join('')}</ul></div>
         <div class="bloc verre"><h2>⚙️ ${t('options')}</h2>
           <label class="option"><input type="checkbox" id="o-voix" ${opts.voix ? 'checked' : ''}> 🔊 ${t('optVoix')}</label>
+          <div id="etat-voix"></div>
           <label class="option"><input type="checkbox" id="o-chrono" ${opts.chrono ? 'checked' : ''}> ⏱️ ${t('optChrono')}</label>
           <label class="option"><input type="checkbox" id="o-indices" ${opts.indices ? 'checked' : ''}> 💡 ${t('optIndices')}</label>
         </div>
@@ -208,6 +209,7 @@ function pageBrief(id) {
       </div>
     </div>
   </div>`;
+  etatVoix($('#etat-voix'));
   $('#entrer').addEventListener('click', () => {
     ecrire('options', { voix: $('#o-voix').checked, chrono: $('#o-chrono').checked, indices: $('#o-indices').checked });
     sim = null;
@@ -215,22 +217,67 @@ function pageBrief(id) {
 }
 
 // ---------- Voix (synthèse et dictée) ----------
+// Les voix dépendent de l'appareil et du navigateur : Chrome sous Windows n'a pas de voix
+// vietnamienne, Edge en propose en ligne. Sans voix de la langue, on prévient au lieu de
+// lire avec une voix étrangère (ou de rester muet sans rien dire).
 let voixDispo = [];
 const chargerVoix = () => { voixDispo = window.speechSynthesis ? speechSynthesis.getVoices() : []; };
-if (window.speechSynthesis) { chargerVoix(); speechSynthesis.onvoiceschanged = chargerVoix; }
-function parler(texte, fin) {
-  if (!window.speechSynthesis) { fin && fin(); return; }
+const voixPrete = new Promise((ok) => {
+  if (!window.speechSynthesis) { ok(); return; }
+  chargerVoix();
+  speechSynthesis.addEventListener('voiceschanged', () => { chargerVoix(); ok(); });
+  if (voixDispo.length) ok(); else setTimeout(ok, 2500);
+});
+function voixPour(lg) {
+  const codes = LANGUES[lg].voix.map((c) => c.toLowerCase());
+  const langue = (x) => x.lang.replace('_', '-').toLowerCase();
+  const rang = (x) => {
+    const exact = codes.findIndex((c) => langue(x).startsWith(c));
+    return (exact < 0 ? codes.length : exact) * 2 - (/natural|online|google|premium|enhanced/i.test(x.name) ? 1 : 0);
+  };
+  return voixDispo.filter((x) => langue(x).split('-')[0] === lg).sort((a, b) => rang(a) - rang(b))[0] || null;
+}
+let parole = 0;
+async function parler(texte, fin) {
+  const id = ++parole;
+  const finir = () => { if (id === parole && fin) fin(); };
+  if (!window.speechSynthesis) { finir(); return; }
+  await voixPrete;
+  if (id !== parole) return;
+  const v = voixPour(lang);
+  if (!v) { toast('🔇 ' + t('voix.absente')); finir(); return; }
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(texte);
-  const codes = LANGUES[lang].voix;
-  const v = codes.map((c) => voixDispo.find((x) => x.lang.replace('_', '-').toLowerCase().startsWith(c.toLowerCase()))).find(Boolean);
-  if (v) u.voice = v;
-  u.lang = v ? v.lang : codes[0];
-  u.rate = 1; u.pitch = 1;
-  u.onend = u.onerror = () => fin && fin();
-  speechSynthesis.speak(u);
+  // Chrome coupe les longues phrases (~15 s) : on lit par morceaux.
+  const morceaux = [];
+  (texte.match(/[^.!?…]+[.!?…]*\s*/g) || [texte]).forEach((m) => {
+    const d = morceaux.length - 1;
+    if (d >= 0 && (morceaux[d] + m).length < 160) morceaux[d] += m; else morceaux.push(m);
+  });
+  let k = 0;
+  const suivant = () => {
+    if (id !== parole) return;
+    if (k >= morceaux.length) { finir(); return; }
+    const u = new SpeechSynthesisUtterance(morceaux[k++].trim());
+    u.voice = v; u.lang = v.lang; u.rate = 1; u.pitch = 1;
+    u.onend = suivant;
+    u.onerror = (e) => { if (!['interrupted', 'canceled'].includes(e.error)) suivant(); };
+    speechSynthesis.speak(u);
+  };
+  setTimeout(suivant, 80); // juste après cancel(), Chrome ignore parfois la lecture
+}
+// Encadré : voix trouvée (avec bouton d'essai) ou absente (avec solutions).
+function etatVoix(cible) {
+  if (!cible) return;
+  voixPrete.then(() => {
+    const v = window.speechSynthesis && voixPour(lang);
+    cible.innerHTML = v
+      ? `<div class="actions"><small style="color:var(--ok);font-weight:700">✓ ${t('voix.ok')} ${esc(v.name)}</small><span class="espace"></span><button type="button" class="btn petit" data-tester>🔊 ${t('voix.tester')}</button></div>`
+      : `<div class="conseil">🔇 <b>${t('voix.absente')}</b><ul style="margin:6px 0 0;padding-left:1.1em">${t('voix.solutions').map((s) => `<li>${s}</li>`).join('')}</ul></div>`;
+    $('[data-tester]', cible)?.addEventListener('click', () => parler(t('voix.essai')));
+  });
 }
 function arreterVoix() {
+  parole++;
   if (window.speechSynthesis) speechSynthesis.cancel();
   if (dictee.rec) { try { dictee.rec.stop(); } catch { /* déjà arrêtée */ } }
   clearInterval(chronoId);
@@ -413,6 +460,7 @@ function dessinerSalle() {
   if (sim.opts.voix) parler((intro ? intro + ' ' : '') + texte, () => personne?.classList.remove('parle'));
 
   $('#droite').innerHTML = `
+    <div id="etat-voix-salle"></div>
     ${sim.opts.indices ? `<div class="conseil">💡 <b>${t('indice')}</b>${esc(tr(q.c))}</div>` : ''}
     <div class="zone-reponse verre">
       <label for="reponse">✍️ ${t('taReponse')}</label>
@@ -425,6 +473,7 @@ function dessinerSalle() {
       </div>
       <div class="actions"><button class="btn" id="passer">${t('passer')} ⏭</button><span class="espace"></span><button class="btn primaire" id="envoyer">${t('repondre')} ➤</button></div>
     </div>`;
+  if (sim.opts.voix) voixPrete.then(() => { if (!voixPour(lang)) etatVoix($('#etat-voix-salle')); });
   const zone = $('#reponse');
   const brouillon = sim.brouillon?.[i];
   if (brouillon) zone.value = brouillon;

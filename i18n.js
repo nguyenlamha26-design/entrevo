@@ -64,6 +64,15 @@ const UI = {
     optVoix: 'Le recruteur lit les questions à voix haute',
     optChrono: 'Chronomètre (2 min par réponse)',
     optIndices: 'Montrer les conseils pendant l’entretien',
+    voix: {
+      ok: 'Voix utilisée :', tester: 'Tester la voix', essai: 'Bonjour ! Je suis votre recruteur. Est-ce que vous m’entendez bien ?',
+      absente: 'Aucune voix française n’est installée dans ce navigateur : les questions ne peuvent pas être lues à voix haute.',
+      solutions: [
+        'Le plus simple : ouvre le site dans <b>Microsoft Edge</b>, qui propose des voix en ligne en français, en anglais et en vietnamien.',
+        'Ou installe la voix dans Windows : Paramètres › Heure et langue › Voix › Ajouter des voix, puis redémarre le navigateur (cela marche surtout avec Edge).',
+        'Sur téléphone (Android, iPhone), les voix sont en général déjà installées.',
+      ],
+    },
     entrer: 'Entrer dans la salle',
     retour: 'Retour',
     apercu: 'Aperçu des questions',
@@ -285,6 +294,15 @@ const UI = {
     optVoix: 'The recruiter reads questions aloud',
     optChrono: 'Timer (2 min per answer)',
     optIndices: 'Show tips during the interview',
+    voix: {
+      ok: 'Voice used:', tester: 'Test the voice', essai: 'Hello! I am your recruiter. Can you hear me clearly?',
+      absente: 'No English voice is installed in this browser: questions cannot be read aloud.',
+      solutions: [
+        'Easiest: open the site in <b>Microsoft Edge</b>, which offers online voices in English, French and Vietnamese.',
+        'Or install the voice in Windows: Settings › Time & language › Speech › Add voices, then restart the browser (this works best with Edge).',
+        'On phones (Android, iPhone), voices are usually already installed.',
+      ],
+    },
     entrer: 'Enter the room',
     retour: 'Back',
     apercu: 'Question preview',
@@ -494,6 +512,15 @@ const UI = {
     optVoix: 'Nhà tuyển dụng đọc câu hỏi thành tiếng',
     optChrono: 'Đồng hồ (2 phút mỗi câu)',
     optIndices: 'Hiện lời khuyên trong lúc phỏng vấn',
+    voix: {
+      ok: 'Giọng đọc:', tester: 'Nghe thử giọng', essai: 'Xin chào! Tôi là nhà tuyển dụng của bạn. Bạn có nghe rõ không?',
+      absente: 'Trình duyệt này chưa có giọng đọc tiếng Việt trên thiết bị của bạn: không thể đọc to các câu hỏi.',
+      solutions: [
+        'Cách đơn giản nhất: mở trang bằng <b>Microsoft Edge</b>, Edge có sẵn giọng đọc tiếng Việt trực tuyến (HoaiMy, NamMinh).',
+        'Hoặc cài giọng đọc trong Windows: Cài đặt › Thời gian và ngôn ngữ › Giọng nói › Thêm giọng nói › Tiếng Việt, rồi khởi động lại trình duyệt (cách này chạy tốt nhất với Edge).',
+        'Trên điện thoại (Android, iPhone), giọng tiếng Việt thường đã có sẵn.',
+      ],
+    },
     entrer: 'Vào phòng phỏng vấn',
     retour: 'Quay lại',
     apercu: 'Xem trước câu hỏi',
