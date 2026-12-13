@@ -12,7 +12,7 @@ Ou, dans l’app Claude, la configuration `entrevo` de `.claude/launch.json` (po
 
 ## Ce que fait le site
 
-- **Scénarios** : 54 entretiens classés en 13 domaines (dont bénévolat et communautaire, transport et logistique, services publics), filtrables par domaine, niveau (débutant, intermédiaire, expérimenté) et type (présélection téléphonique, comportemental, technique, mixte, comité). Chaque fiche donne le contexte, le recruteur (ou le comité), des conseils et l’aperçu des questions.
+- **Scénarios** : 86 entretiens classés en 16 domaines (dont bénévolat et communautaire, transport et logistique, services publics, environnement et agriculture, arts, culture et tourisme, beauté, sport et bien-être), filtrables par domaine, niveau (débutant, intermédiaire, expérimenté) et type (présélection téléphonique, comportemental, technique, mixte, comité). Chaque fiche donne le contexte, le recruteur (ou le comité), des conseils et l’aperçu des questions.
 - **Salle d’entretien** : le recruteur animé pose 6 questions (ouverture, 4 propres au poste, clôture). Réponse écrite ou dictée (Chrome, Edge), lecture à voix haute des questions, chronomètre, conseils.
 - **Analyse** de chaque réponse : longueur, structure STAR, exemples et chiffres, clarté (tics de langage, mots négatifs, « nous » au lieu de « je »), puis **bilan** avec points forts et points à travailler, imprimable.
 - **Questions fréquentes** : 32 questions en 5 catégories, avec pourquoi on la pose, comment répondre, quoi éviter, un exemple, et un entraînement ciblé. Six guides pratiques (STAR, veille de l’entretien, vidéo, non verbal, questions interdites, après l’entretien).
@@ -28,7 +28,7 @@ Rien n’est envoyé sur Internet : réponses, CV et historique restent dans le 
 |---|---|
 | `scenarios.js` | domaines, questions d’ouverture et de clôture, scénarios |
 | `questions.js` | questions fréquentes et guides pratiques |
-| `scenarios-plus.js`, `questions-plus.js` | domaines, scénarios et questions ajoutés ensuite |
+| `scenarios-plus.js`, `scenarios-plus2.js`, `scenarios-plus3.js`, `questions-plus.js` | domaines, scénarios et questions ajoutés ensuite |
 | `guides-docs.js` | guides de rédaction des documents, avec modèles |
 | `i18n.js` | tous les textes de l’interface, dans les trois langues |
 | `personnages.js` | dessin des recruteurs, noms, tenues et décors |
